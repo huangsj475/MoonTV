@@ -206,31 +206,30 @@ const isMobile = () =>
 
 // 双击事件处理
 const handleMobileDoubleTap = (e: React.TouchEvent<HTMLDivElement>) => {
-  const rect = artRef.current?.getBoundingClientRect();
-  if (!rect) return;
+  const player = artPlayerRef.current;
+  if (!player) return;
+
+  // 关键改动：量 Artplayer 真正的播放器层（全屏时 = 整个屏幕）
+  const rect = player.rect; // 等价于 player.template.$player.getBoundingClientRect()
+  if (!rect || !rect.width) return;
+
   const touch = e.changedTouches[0];
-  const x = touch.clientX - rect.left;
-  const area = x / rect.width;
+  const area = (touch.clientX - rect.left) / rect.width;
 
-  if (!artPlayerRef.current) return;
-
-  // 划分区域：左，中，右
-  if (area < 0.2) {
-    // 快退10秒
-    artPlayerRef.current.currentTime = Math.max(artPlayerRef.current.currentTime - 10, 0);
-    artPlayerRef.current.notice.show = '快退10秒';
-  } else if (area > 0.8) {
-    // 快进10秒
-    artPlayerRef.current.currentTime = Math.min(
-      artPlayerRef.current.currentTime + 10,
-      artPlayerRef.current.duration || artPlayerRef.current.currentTime + 10
+  if (area < 0.3) {
+    player.currentTime = Math.max(player.currentTime - 10, 0);
+    player.notice.show = '快退10秒';
+  } else if (area > 0.7) {
+    player.currentTime = Math.min(
+      player.currentTime + 10,
+      player.duration || player.currentTime + 10
     );
-    artPlayerRef.current.notice.show = '快进10秒';
+    player.notice.show = '快进10秒';
   } else {
-    // 暂停/播放
-    artPlayerRef.current.toggle();
+    player.toggle();
   }
 };
+
   //------------手机端播放双击事件优化----------------
   
 //-----------正则匹配视频地址显示每一集名称---------------
@@ -1731,6 +1730,7 @@ useEffect(() => {
       // 创建新的播放器实例
       Artplayer.PLAYBACK_RATE = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
       Artplayer.USE_RAF = true;
+	  Artplayer.MOBILE_DBCLICK_PLAY = false;// 关掉播放器自带的手机双击暂停，交给自定义双击处理
      
       artPlayerRef.current = new Artplayer({
         container: artRef.current,
