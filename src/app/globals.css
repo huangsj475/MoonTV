@@ -186,8 +186,8 @@ div[data-media-provider] video {
   }
   /* 增加控制栏左右内边距 */
   .art-controls {
-  padding-left: 5px !important;
-  padding-right: 5px !important;
+  padding-left: 9px !important;
+  padding-right: 9px !important;
   }
 }
 /* 隐藏所有端的快进快退按钮（默认全隐藏） */
@@ -204,8 +204,8 @@ div[data-media-provider] video {
   }
    /* 调整两个按钮之间的间距 */
   .art-control-custom-rewind {
-    margin-left: 8px !important;
-    margin-right: 8px !important;
+    margin-left: 6px !important;
+    margin-right: 6px !important;
   }
   
   .art-control-custom-forward {
