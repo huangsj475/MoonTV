@@ -216,10 +216,10 @@ const handleMobileDoubleTap = (e: React.TouchEvent<HTMLDivElement>) => {
   const touch = e.changedTouches[0];
   const area = (touch.clientX - rect.left) / rect.width;
 
-  if (area < 0.3) {
+  if (area < 0.2) {
     player.currentTime = Math.max(player.currentTime - 10, 0);
     player.notice.show = '快退10秒';
-  } else if (area > 0.7) {
+  } else if (area > 0.8) {
     player.currentTime = Math.min(
       player.currentTime + 10,
       player.duration || player.currentTime + 10
