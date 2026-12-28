@@ -214,12 +214,12 @@ const handleMobileDoubleTap = (e: React.TouchEvent<HTMLDivElement>) => {
 
   if (!artPlayerRef.current) return;
 
-  // 划分区域：左（0~0.33），中（0.33~0.66），右（0.66~1）
-  if (area < 0.33) {
+  // 划分区域：左，中，右
+  if (area < 0.2) {
     // 快退10秒
     artPlayerRef.current.currentTime = Math.max(artPlayerRef.current.currentTime - 10, 0);
     artPlayerRef.current.notice.show = '快退10秒';
-  } else if (area > 0.66) {
+  } else if (area > 0.8) {
     // 快进10秒
     artPlayerRef.current.currentTime = Math.min(
       artPlayerRef.current.currentTime + 10,
