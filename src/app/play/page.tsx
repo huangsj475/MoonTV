@@ -216,10 +216,10 @@ const handleMobileDoubleTap = (e: React.TouchEvent<HTMLDivElement>) => {
   const touch = e.changedTouches[0];
   const area = (touch.clientX - rect.left) / rect.width;
 
-  if (area < 0.2) {
+  if (area < 0.3) {
     player.currentTime = Math.max(player.currentTime - 10, 0);
     player.notice.show = '快退10秒';
-  } else if (area > 0.8) {
+  } else if (area > 0.7) {
     player.currentTime = Math.min(
       player.currentTime + 10,
       player.duration || player.currentTime + 10
@@ -2169,7 +2169,48 @@ useEffect(() => {
           },
         ],
       });
-      
+
+	 // ===== 自定义灰色缓冲条：只显示“当前播放位置所在的那段缓冲” =====
+      const updateLoadedBar = () => {
+        const art = artPlayerRef.current;
+        if (!art) return;
+        const video = art.video as HTMLVideoElement;
+        const $progress = art.template?.$progress as HTMLElement | undefined;
+        const $loaded = $progress?.querySelector(
+          '.art-progress-loaded'
+        ) as HTMLElement | null;
+        const duration = video?.duration;
+        if (!video || !$loaded || !isFinite(duration) || duration <= 0) return;
+
+        // 在 buffered 里找包含当前播放时间的那一段
+        const t = video.currentTime;
+        const buffered = video.buffered;
+        let end = 0;
+        for (let i = 0; i < buffered.length; i++) {
+          const start = buffered.start(i);
+          const stop = buffered.end(i);
+          if (t >= start - 0.5 && t <= stop + 0.5) {
+            end = stop;
+            break;
+          }
+        }
+        const percent = Math.max(0, Math.min(1, end / duration));
+        $loaded.style.width = `${percent * 100}%`;
+      };
+
+      // Artplayer 自己写入宽度后，我们立刻覆盖它
+      artPlayerRef.current.on('setBar', (type: string) => {
+        if (type === 'loaded') updateLoadedBar();
+      });
+      ['video:timeupdate', 'video:seeked', 'video:progress'].forEach(
+        (evt) => {
+          artPlayerRef.current.on(evt, updateLoadedBar);
+        }
+      );
+      updateLoadedBar();
+
+
+		
       // 监听播放器事件
       artPlayerRef.current.on('ready', () => {
         setError(null);
